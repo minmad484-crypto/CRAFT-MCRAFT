@@ -1,0 +1,6 @@
+{
+  "appId": "id.amfitek.craftmcraft",
+  "appName": "CRAFT MCRAFT",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}

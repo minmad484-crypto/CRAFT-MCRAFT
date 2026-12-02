@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="description" content="Optimasi tata letak fasilitas dengan algoritma CRAFT dan MCRAFT." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+  <title>CRAFT MCRAFT</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon">C</div><div><strong>CRAFT <span>&</span> MCRAFT</strong><small>Facility Layout Optimizer</small></div></div>
+    <button id="saveBtn" class="icon-btn" title="Simpan data">Simpan</button>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">AMFITEK · INDUSTRIAL ENGINEERING</div>
+      <h1>Optimasi Tata Letak<br><span>Fasilitas</span></h1>
+      <p>Hitung biaya perpindahan, evaluasi pertukaran departemen, dan susun layout menggunakan CRAFT maupun MCRAFT.</p>
+      <div class="hero-pills"><span>● Offline-ready</span><span>● Maks. 15 departemen</span><span>● Grid 30 × 30</span></div>
+    </section>
+
+    <nav class="tabs" aria-label="Navigasi">
+      <button class="tab active" data-tab="data">1. Data</button>
+      <button class="tab" data-tab="matrix">2. Matriks</button>
+      <button class="tab" data-tab="layout">3. Layout</button>
+      <button class="tab" data-tab="result">4. Hasil</button>
+    </nav>
+
+    <section id="tab-data" class="panel active">
+      <div class="section-head"><div><div class="eyebrow">KONFIGURASI</div><h2>Parameter & Departemen</h2></div><button id="resetBtn" class="text-btn">Reset contoh</button></div>
+      <div class="form-grid">
+        <label>Baris grid<input id="rows" type="number" min="1" max="30" value="4"></label>
+        <label>Kolom grid<input id="cols" type="number" min="1" max="30" value="8"></label>
+        <label>Lebar sel<input id="cellW" type="number" min="0.01" step="any" value="10"></label>
+        <label>Tinggi sel<input id="cellH" type="number" min="0.01" step="any" value="10"></label>
+        <label>Jumlah band MCRAFT<input id="bands" type="number" min="1" value="2"></label>
+        <label>Maksimum iterasi<input id="maxIter" type="number" min="1" max="10000" value="100"></label>
+      </div>
+      <div class="section-head compact"><h3>Daftar departemen</h3><button id="addDept" class="primary small">＋ Tambah</button></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Luas MCRAFT</th><th>Urutan</th><th>Tetap?</th><th></th></tr></thead><tbody id="deptBody"></tbody></table></div>
+      <p class="hint">Luas CRAFT dihitung dari jumlah sel berkode departemen pada Layout Awal. Luas MCRAFT diisi langsung dalam satuan grid.</p>
+      <button class="primary wide nextBtn" data-next="matrix">Lanjut ke matriks →</button>
+    </section>
+
+    <section id="tab-matrix" class="panel">
+      <div class="section-head"><div><div class="eyebrow">DATA PERPINDAHAN</div><h2>Matriks Flow & Cost</h2></div></div>
+      <div class="subcard"><h3>Matriks Flow (From → To)</h3><p>Masukkan frekuensi perpindahan antar departemen.</p><div id="flowMatrix" class="matrix-wrap"></div></div>
+      <div class="subcard"><h3>Matriks Cost</h3><p>Masukkan biaya satuan per jarak antar departemen.</p><div id="costMatrix" class="matrix-wrap"></div></div>
+      <div class="button-row"><button class="secondary" data-prev="data">← Kembali</button><button class="primary" data-next="layout">Lanjut →</button></div>
+    </section>
+
+    <section id="tab-layout" class="panel">
+      <div class="section-head"><div><div class="eyebrow">DESAIN FASILITAS</div><h2>Layout Awal CRAFT</h2></div></div>
+      <p class="hint">Pilih kode departemen untuk setiap sel. Sel kosong diperbolehkan, tetapi setiap departemen yang digunakan harus memiliki setidaknya satu sel.</p>
+      <div class="layout-toolbar"><span id="gridSizeLabel">4 × 8 grid</span><button id="clearLayout" class="text-btn">Kosongkan layout</button><button id="sampleLayout" class="text-btn">Isi contoh</button></div>
+      <div id="layoutEditor" class="layout-editor"></div>
+      <div class="button-row"><button class="secondary" data-prev="matrix">← Kembali</button><button class="primary" data-next="result">Ke perhitungan →</button></div>
+    </section>
+
+    <section id="tab-result" class="panel">
+      <div class="section-head"><div><div class="eyebrow">OPTIMIZATION ENGINE</div><h2>Jalankan Algoritma</h2></div></div>
+      <div class="run-cards">
+        <article class="run-card"><div class="run-symbol">C</div><div><h3>CRAFT</h3><p>Perbaikan tata letak melalui pertukaran departemen yang memenuhi aturan luas sama atau berdekatan.</p></div><button id="runCraft" class="primary">Jalankan CRAFT</button></article>
+        <article class="run-card"><div class="run-symbol purple">M</div><div><h3>MCRAFT</h3><p>Penyusunan awal band serpentine berdasarkan urutan, dilanjutkan evaluasi pertukaran urutan departemen.</p></div><button id="runMcraft" class="primary purple-btn">Jalankan MCRAFT</button></article>
+      </div>
+      <div id="status" class="status" aria-live="polite">Belum ada perhitungan. Lengkapi data, matriks, dan layout awal.</div>
+      <div id="summary" class="summary hidden"></div>
+      <div id="finalLayoutBlock" class="subcard hidden"><div class="section-head compact"><h3>Layout akhir</h3><button id="exportCsv" class="text-btn">Ekspor CSV</button></div><div id="finalLayout" class="layout-editor result-grid"></div></div>
+      <div id="detailBlock" class="subcard hidden"><h3>Ringkasan iterasi</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>Iterasi</th><th>Pertukaran / urutan</th><th>Total biaya</th></tr></thead><tbody id="iterationBody"></tbody></table></div></div>
+      <div id="logBlock" class="subcard hidden"><h3>Log evaluasi</h3><div id="logList" class="log-list"></div></div>
+      <div class="button-row"><button class="secondary" data-prev="layout">← Kembali ke layout</button><button id="downloadReport" class="secondary">Unduh laporan TXT</button></div>
+    </section>
+    <footer>CRAFT MCRAFT · Versi prototipe 1.0 · Dibangun dari model VBA yang kamu unggah</footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
